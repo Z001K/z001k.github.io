@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Binary Rain with Portfolio Grid</title>
+    <style>
+        /* Reset and full-screen setup */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden; /* Allows scrolling vertically if you have many projects */
+            background-color: #000;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Background Canvas container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Main Page Content Wrapper */
+        .page-content {
+            position: relative;
+            z-index: 2; /* Sits on top of the canvas */
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        /* Header / Title Styling */
+        .portfolio-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .portfolio-header h1 {
+            color: #00f0ff;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.6), 0 0 20px rgba(0, 240, 255, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .portfolio-header p {
+            color: #ff007f;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.5);
+        }
+
+        /* Responsive Grid Layout */
+        .grid-overlay {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Project Cards styling */
+        .project-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #9d00ff;
+            border-radius: 8px;
+            padding: 25px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(157, 0, 255, 0.2);
+            backdrop-filter: blur(3px); /* Glassmorphism effect over rain */
+        }
+
+        /* Neon hover states changing colors matching your rain */
+        .project-card:hover {
+            transform: translateY(-5px);
+            border-color: #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+        }
+
+        .project-card h3 {
+            color: #ff007f;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .project-card p {
+            color: #cccccc;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Wrapper -->
+    <div id="canvas-container">
+        <canvas id="matrixCanvas"></canvas>
+    </div>
+
+    <!-- Main Content Layout -->
+    <div class="page-content">
+        
+        <!-- Pinned Title Header -->
+        <header class="portfolio-header">
+            <h1>Terminal_Projects</h1>
+        </header>
+
+        <!-- Responsive Grid Content -->
+        <div class="grid-overlay">
+            
+            <a href="Projects/IoT Security Theoretical Project.pdf" target="_blank" rel="noopener" class="project-card">
+                <h3>Project One - Theoretical</h3>
+                <p>A theoretical project exploring IoT for Agriculture. </p>
+            </a>
+
+            <a href="Projects/MCE Theoretical Portfolio.pdf" target="_blank" rel="noopener" class="project-card">
+                <h3>Project Two - Theoretical</h3>
+                <p>A theoretical project exploring MCE for four different case studies. </p>
+            </a>
+
+            <a href="" target="_blank" class="project-card">
+                <h3>Project Three - Practical</h3>
+                <p>Coming soon!</p>
+            </a>
+
+            <a href="" target="_blank" class="project-card">
+                <h3>Project Four - Practical</h3>
+                <p>Coming soon!</p>
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const alphabet = ['0', '1', '♥'];
+        const colors = ['#ff007f', '#9d00ff', '#00f0ff'];
+        const fontSize = 16;
+
+        let columns = Math.floor(canvas.width / fontSize);
+        const rainDrops = [];
+
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = Math.random() * -100;
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = fontSize + 'px monospace';
+
+            const currentColumns = Math.floor(canvas.width / fontSize);
+            while (rainDrops.length < currentColumns) {
+                rainDrops.push(Math.random() * -100);
+            }
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+
+                const x = i * fontSize;
+                const y = rainDrops[i] * fontSize;
+
+                ctx.fillText(text, x, y);
+
+                if (y > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        setInterval(draw, 33);
+    </script>
+</body>
+</html>
